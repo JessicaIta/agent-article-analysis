@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    container_name: agent_analysis_api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - chromadb
+    restart: always  
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: chromadb_store
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+    restart: always  
+
+volumes:
+  chroma_data:
