@@ -1,4 +1,4 @@
-import gc # Importe o garbage collector no topo do arquivo
+import gc 
 
 async def main():
     logger.info(" Iniciando o processo de Setup Completo...")
@@ -16,7 +16,7 @@ async def main():
 
         logger.info(f" Processando {len(paths)} documentos sequencialmente...")
 
-        # MUDANÇA CRÍTICA: Processar UM por UM
+
         for path in paths:
             filename = os.path.basename(path)
             logger.info(f" Processando: {filename}")

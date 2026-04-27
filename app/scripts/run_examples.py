@@ -7,7 +7,7 @@ import json
 from app.core.logger import logger
 
 
-# Configurações de ambiente
+
 BASE_URL = "http://127.0.0.1:8000"
 TIMEOUT = 180.0
 
