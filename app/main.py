@@ -51,7 +51,7 @@ async def chat(thread_id: str, request: ChatRequest, fastapi_req: Request):
         
         graph = create_graph(memory)
         
-        config = {"configurable": {"thread_id": thread_id}}
+        config = {"configurable": {"thread_id": thread_id}, "recursion_limit": 20}
         
         inputs = {"messages": [("user", request.message)]}
 

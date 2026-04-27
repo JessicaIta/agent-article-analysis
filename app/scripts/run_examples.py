@@ -3,12 +3,13 @@ import httpx
 import time
 import logging
 import sys
+import json
 from app.core.logger import logger
 
 
 # Configurações de ambiente
-BASE_URL = "http://localhost:8080"
-TIMEOUT = 120.0
+BASE_URL = "http://127.0.0.1:8000"
+TIMEOUT = 180.0
 
 QUESTIONS = [
     "Qual é o mecanismo central proposto no paper 'Attention Is All You Need' e como ele se diferencia de RNNs?",
@@ -32,12 +33,14 @@ async def run_examples():
             logger.error(f" [Demo] Falha crítica na conexão com a API: {e}")
             sys.exit(1)
 
+        all_results = []
+
         for i, question in enumerate(QUESTIONS, 1):
             logger.info(f" [Demo] Pergunta {i}/5: {question}")
             
             start_time = time.time()
             try:
-                # Endpoint seguindo o padrão REST solicitado
+               
                 response = await client.post(
                     f"{BASE_URL}/threads/{thread_id}/messages",
                     json={"message": question}
@@ -46,17 +49,31 @@ async def run_examples():
                 
                 elapsed = time.time() - start_time
                 data = response.json()
+
+                
+                all_results.append({
+                    "pergunta_n": i,
+                    "pergunta": question,
+                    "resposta": data.get("response"),
+                    "tempo_execucao": elapsed
+                })
                 
                 logger.info(f" [Demo] Resposta recebida em {elapsed:.2f}s")
-                # Logamos apenas os primeiros 200 caracteres para não inundar o log, 
-                # ou a resposta completa se preferir
+    
                 logger.info(f" [Gemma 4]: {data.get('response')}")
+
 
             except Exception as e:
                 logger.error(f" [Demo] Erro ao processar pergunta {i}: {e}")
 
-        logger.info("🏁 [Demo] Sequência de exemplos finalizada.")
+            logger.info(" [Demo] Aguardando 30 segundos para a próxima pergunta...")
+            await asyncio.sleep(30) 
 
+        with open("resultado_testes.json", "w", encoding="utf-8") as f:
+            json.dump(all_results, f, indent=4, ensure_ascii=False)
+
+        logger.info(" [Demo] Sequência de exemplos finalizada.")
+ma
 if __name__ == "__main__":
     try:
         asyncio.run(run_examples())

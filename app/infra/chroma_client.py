@@ -1,18 +1,22 @@
 import uuid
 import asyncio
 import chromadb
-from sentence_transformers import SentenceTransformer
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from app.core.config import settings
 
-embedding_model = SentenceTransformer(settings.EMBEDDING_MODEL)
-
 from app.core.logger import logger
+
 
 class ChromaManager:
     def __init__(self):
 
         self.client = chromadb.PersistentClient(path=settings.CHROMA_PATH)
         self.collection = self.client.get_or_create_collection(name=settings.COLLECTION_NAME)
+        self.embeddings_service = GoogleGenerativeAIEmbeddings(
+            model=settings.EMBEDDING_MODEL,
+            google_api_key=settings.GEMINI_API_KEY,
+            task_type="retrieval_document" 
+        )
 
     def add_to_chroma(self, chunked_documents: list):
         """Versão síncrona da ingestão."""
@@ -24,7 +28,8 @@ class ChromaManager:
             } for doc in chunked_documents
         ]
 
-        embeddings = embedding_model.encode(sentences).tolist()
+
+        embeddings = self.embeddings_service.embed_documents(sentences)
         ids = [str(uuid.uuid4()) for _ in sentences]
 
         self.collection.add(
@@ -43,7 +48,7 @@ class ChromaManager:
     
         try:
 
-            query_vec = embedding_model.encode(query).tolist() 
+            query_vec = self.embeddings_service.embed_query(query)
        
             result = self.collection.query(
                 query_embeddings=[query_vec],
@@ -95,6 +100,8 @@ class ChromaManager:
 
 # Instância Global
 chroma_infra = ChromaManager()
+
+embedding_service = chroma_infra.embeddings_service
 
 
 # --- Wrappers Assíncronos ---

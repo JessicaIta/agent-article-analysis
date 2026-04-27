@@ -4,13 +4,13 @@ class Settings(BaseSettings):
     # Credenciais
     GEMINI_API_KEY: str
     
-    DATABASE_URL: str = "sqlite+aiosqlite:////app/data/threads.db"
+    DATABASE_URL: str = "/app/data/threads.db"
     CHROMA_PATH: str = "/app/data/chroma_db"
     COLLECTION_NAME: str = "papers_collection"
     
     # Configurações do Modelo
     MODEL_NAME: str = "gemma-4-26b-a4b-it"
-    EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
+    EMBEDDING_MODEL: str = "text-embedding-004"
 
     PAPERS_DIR: str = "/app/data/papers"
 

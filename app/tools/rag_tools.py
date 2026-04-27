@@ -1,8 +1,7 @@
 import asyncio
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
-from app.infra.chroma_client import async_chroma_retriever, embedding_model 
-
+from app.infra.chroma_client import embedding_service, async_chroma_retriever
 
 class SearchInput(BaseModel):
     query: str = Field(description="A pergunta ou termo de busca para encontrar nos artigos.")
@@ -32,7 +31,7 @@ async def extract_section(paper_name: str, section_keywords: str):
     Extrai uma seção específica de um artigo científico usando filtros de metadados.
     """
   
-    query_vec = embedding_model.encode(section_keywords).tolist()
+    query_vec = embedding_service.embed_query(section_keywords)
     
 
     loop = asyncio.get_running_loop()

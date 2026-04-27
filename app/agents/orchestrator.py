@@ -29,6 +29,7 @@ system_prompt = (
     "2. Se você já tem dados suficientes, chame o Analyst_Agent para analisar.\n"
     "3. Se o Analyst_Agent já entregou uma resposta completa, responda FINISH.\n"
     "Apenas responda com o próximo passo técnico."
+    "\nResponda APENAS o JSON. Não inclua Markdown como ```json ... ```."
 )
 
 async def supervisor_node(state: AgentState):
@@ -37,9 +38,12 @@ async def supervisor_node(state: AgentState):
 
     messages = [
         SystemMessage(content=system_prompt.format(members=", ".join(members)))
-    ] + state["messages"]
+    ] + state["messages"][-5:]
     
     response = await llm.with_structured_output(RouterResponse).ainvoke(messages)
+
+    if not response:
+        raise ValueError("O modelo retornou uma resposta vazia.")
     
     return {"next": response.next_agent}
 

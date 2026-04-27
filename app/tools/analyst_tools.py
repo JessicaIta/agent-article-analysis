@@ -1,4 +1,4 @@
-from app.infra.chroma_client import async_get_full_context
+from app.infra.chroma_client import async_chroma_retriever
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
